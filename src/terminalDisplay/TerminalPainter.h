@@ -137,6 +137,10 @@ private:
                             QFont::Weight boldWeight);
     void updateCursorAnimation(const QVariant &value);
     void onCursorPositionChanged(const QRectF &oldRect, const QRectF &newRect);
+    // color for EF_ANIMATED-tagged characters: a diagonal (bottom-left to
+    // top-right) rainbow gradient that rotates continuously with wall-clock
+    // time, based on the character's on-screen pixel position.
+    QColor animatedGradientColor(const QRect &rect) const;
     QVariantAnimation *m_cursorAnim;
     QRectF m_lastTargetRect;
     QPolygonF m_animatedCursorPolygon;

@@ -2311,6 +2311,11 @@ void Vt102Emulation::processToken(int token, int p, int q)
     case token_csi_pr('h', 9001) :          setMode      (MODE_Win32Input); break; // win32-input-mode
     case token_csi_pr('l', 9001) :        resetMode      (MODE_Win32Input); break; // win32-input-mode
 
+    // Konsole-private: mark subsequently written characters as animated
+    // (painted with a live color gradient). Not a standard xterm mode.
+    case token_csi_pr('h', 9990) : _currentScreen->setAnimated(true ); break;
+    case token_csi_pr('l', 9990) : _currentScreen->setAnimated(false); break;
+
     case token_csi_pr('h', 2026):           setMode      (MODE_SynchronizedUpdate); break; //ITERM2
     case token_csi_pr('l', 2026):         resetMode      (MODE_SynchronizedUpdate); break; //ITERM2
 

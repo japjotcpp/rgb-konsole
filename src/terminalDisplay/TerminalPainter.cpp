@@ -21,6 +21,7 @@
 // Qt
 #include <QChar>
 #include <QColor>
+#include <QDateTime>
 #include <QDebug>
 #include <QElapsedTimer>
 #include <QPainter>
@@ -1131,6 +1132,22 @@ void TerminalPainter::drawImagesAboveText(QPainter &painter, const QRect &rect, 
     }
 }
 
+QColor TerminalPainter::animatedGradientColor(const QRect &rect) const
+{
+    // Hue varies along the bottom-left -> top-right screen diagonal (x
+    // increasing / y decreasing both push it the same direction), plus a
+    // continuous time-based rotation so it keeps shifting even for cells
+    // that never move or get repainted with new characters.
+    constexpr double positionScaleDeg = 0.15; // hue degrees per pixel along the diagonal
+    constexpr double speedDegPerSec = 90.0; // animation speed, degrees/sec
+    const double t = QDateTime::currentMSecsSinceEpoch() / 1000.0;
+    double hue = std::fmod((rect.x() - rect.y()) * positionScaleDeg + t * speedDegPerSec, 360.0);
+    if (hue < 0.0) {
+        hue += 360.0;
+    }
+    return QColor::fromHsvF(hue / 360.0, 1.0, 1.0);
+}
+
 void TerminalPainter::drawTextCharacters(QPainter &painter,
                                          const QRect &rect,
                                          const QString &text,
@@ -1193,6 +1210,9 @@ void TerminalPainter::drawTextCharacters(QPainter &painter,
                 v = (511 + v) / 3;
                 characterColor.setHsv(h, s, v);
             }
+        }
+        if (style.flags & EF_ANIMATED) {
+            characterColor = animatedGradientColor(rect);
         }
     } else {
         characterColor = QColor(0, 0, 0);

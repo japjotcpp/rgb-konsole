@@ -597,6 +597,18 @@ public:
     {
         return _replModeStart;
     }
+
+    /** Toggle whether newly-written characters are tagged with EF_ANIMATED,
+     * so they get painted with a live color gradient instead of their
+     * stored color. Controlled by the private CSI ?9990h/?9990l sequence. */
+    void setAnimated(bool animated)
+    {
+        _animated = animated;
+    }
+    bool animated() const
+    {
+        return _animated;
+    }
     std::pair<int, int> replModeEnd() const
     {
         return _replModeEnd;
@@ -848,6 +860,7 @@ private:
     int _replMode;
     bool _hasRepl;
     bool _replHadOutput;
+    bool _animated = false;
     std::pair<int, int> _replModeStart;
     std::pair<int, int> _replModeEnd;
     std::pair<int, int> _replLastOutputStart;

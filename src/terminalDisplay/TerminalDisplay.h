@@ -752,6 +752,12 @@ private:
     bool _hasTextBlinker = false; // has characters to blink
     QTimer *_blinkTextTimer = nullptr;
     QTimer *_blinkCursorTimer = nullptr;
+    // Drives repaint for EF_ANIMATED-tagged characters (the live RGB
+    // gradient). Only runs at ~30fps while _hasAnimatedChars is true;
+    // the color itself is computed at paint time from wall-clock time,
+    // this timer just requests the repaints that advance it.
+    bool _hasAnimatedChars = false; // has characters with the live RGB gradient
+    QTimer *_gradientAnimationTimer = nullptr;
 
     bool _openLinksByDirectClick = false; // Open URL and hosts by single mouse click
 

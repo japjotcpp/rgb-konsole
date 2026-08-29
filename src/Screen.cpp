@@ -1290,6 +1290,9 @@ notcombine:
     currentChar.backgroundColor = _effectiveBackground;
     currentChar.rendition = _effectiveRendition;
     currentChar.flags = setRepl(EF_REAL, _replMode) | SetULColor(0, _currentULColor);
+    if (_animated) {
+        currentChar.flags |= EF_ANIMATED;
+    }
     if (Character::emojiPresentation(c)) {
         currentChar.flags |= EF_EMOJI_REPRESENTATION;
     }

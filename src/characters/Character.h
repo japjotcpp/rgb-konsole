@@ -140,6 +140,12 @@ const ExtraFlags EF_UNDERLINE_COLOR_1 = (1 << 3);
 const ExtraFlags EF_EMOJI_REPRESENTATION = (1 << 7);
 const ExtraFlags EF_ASCII_WORD = (1 << 8);
 const ExtraFlags EF_BRAHMIC_WORD = (1 << 9);
+/** Marks this character as part of a region that should be painted with
+ * a live animated color gradient instead of its stored foreground color.
+ * Lives in the ExtraFlags field (not RenditionFlags, which is fully packed)
+ * so it survives being copied into scrollback (CompactHistoryScroll stores
+ * whole Character objects) and round-trips correctly on scroll. */
+const ExtraFlags EF_ANIMATED = (1 << 10);
 
 #define SetULColor(f, m) (((f) & ~EF_UNDERLINE_COLOR) | ((m) * EF_UNDERLINE_COLOR_1))
 #define setRepl(f, m) (((f) & ~EF_REPL) | ((m) * EF_REPL_PROMPT))

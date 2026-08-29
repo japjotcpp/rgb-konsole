@@ -342,12 +342,21 @@ TerminalDisplay::TerminalDisplay(QWidget *parent)
         if (qAbs(currentCursorRect.x() - targetCursorRect.x()) < 0.1 && qAbs(currentCursorRect.y() - targetCursorRect.y()) < 0.1) { }
         update();
     });
+
+    _gradientAnimationTimer = new QTimer(this);
+    _gradientAnimationTimer->setInterval(33);
+    connect(_gradientAnimationTimer, &QTimer::timeout, this, [this]() {
+        update();
+    });
+    // Started/stopped on demand in updateImage(), based on whether any
+    // EF_ANIMATED-tagged character is actually present on screen.
 }
 
 TerminalDisplay::~TerminalDisplay()
 {
     disconnect(_blinkTextTimer);
     disconnect(_blinkCursorTimer);
+    disconnect(_gradientAnimationTimer);
 
     delete[] _image;
     delete _filterChain;
@@ -524,6 +533,7 @@ void TerminalDisplay::updateImage()
     const int tLx = tL.x();
     const int tLy = tL.y();
     _hasTextBlinker = false;
+    _hasAnimatedChars = false;
 
     CharacterColor cf; // undefined
 
@@ -562,6 +572,7 @@ void TerminalDisplay::updateImage()
         if (!_resizing) { // not while _resizing, we're expecting a paintEvent
             for (x = 0; x < columnsToUpdate; ++x) {
                 _hasTextBlinker |= newLine[x].rendition.f.blink;
+                _hasAnimatedChars |= (newLine[x].flags & EF_ANIMATED) != 0;
 
                 // Start drawing if this character or the next one differs.
                 // We also take the next one into account to handle the situation
@@ -670,6 +681,13 @@ void TerminalDisplay::updateImage()
     if (!_hasTextBlinker && _blinkTextTimer->isActive()) {
         _blinkTextTimer->stop();
         _textBlinking = false;
+    }
+
+    if (_hasAnimatedChars && !_gradientAnimationTimer->isActive()) {
+        _gradientAnimationTimer->start();
+    }
+    if (!_hasAnimatedChars && _gradientAnimationTimer->isActive()) {
+        _gradientAnimationTimer->stop();
     }
     delete[] dirtyMask;
 
